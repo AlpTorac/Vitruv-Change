@@ -264,11 +264,23 @@ public class ChangePropagator {
         .map(EObject::eResource)
         .filter(Objects::nonNull)
         .forEach(it -> it.setModified(true));
+    return propagateAppliedChange(resolvedChange, observers);
+  }
+
+  /**
+   * propagates <code>change</code>
+   * through the models in <code>modelRepository</code>.
+   *
+   * @param change - {@link VitruviusChange}
+   * @param observers - {@link Iterable} of {@link ChangePropagationObserver}
+   * @return - {@link List} of {@link PropagatedChange}
+   */
+  public List<PropagatedChange> propagateAppliedChange(final VitruviusChange<EObject> appliedChange, final Iterable<ChangePropagationObserver> observers) {
     if (ChangePropagator.logger.isTraceEnabled()) {
-      ChangePropagator.logger.trace("Will now propagate this input change:\n\t" + resolvedChange);
+      ChangePropagator.logger.trace("Will now propagate this input change:\n\t" + appliedChange);
     }
     this.changePropagationProvider.forEach(spec -> observers.forEach(spec::registerObserver));
-    List<PropagatedChange> result = new ChangePropagator.ChangePropagation(this, resolvedChange, null).propagateChanges();
+    List<PropagatedChange> result = new ChangePropagator.ChangePropagation(this, appliedChange, null).propagateChanges();
     this.changePropagationProvider.forEach(spec -> observers.forEach(spec::deregisterObserver));
     return result;
   }
