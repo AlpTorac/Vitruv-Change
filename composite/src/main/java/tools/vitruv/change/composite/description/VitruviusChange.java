@@ -21,16 +21,16 @@ public interface VitruviusChange<Element> {
   public List<EChange<Element>> getEChanges();
 
   /**
-   * Returns all {@link EObject}s directly affected by this change. This does not include referenced
+   * Returns all Elements directly affected by this change. This does not include referenced
    * elements.
    */
-  public Set<EObject> getAffectedEObjects();
+  public Set<Element> getAffectedElements();
 
   /**
-   * Returns all {@link EObject}s affected by this change, including both the elements of which an
+   * Returns all Elements affected by this change, including both the elements of which an
    * attribute or reference was changes, as well as the referenced elements.
    */
-  public Set<EObject> getAffectedAndReferencedEObjects();
+  public Set<Element> getAffectedAndReferencedElements();
 
   /**
    * Returns the {@link URI}s of all {@link Resource}s changed by this change, i.e. the resources
@@ -42,7 +42,7 @@ public interface VitruviusChange<Element> {
   /**
    * Returns the descriptors for the metamodels of the elements whose instances have been modified
    * in this change. These elements are the {@link EObject}s returned by {@link
-   * getAffectedEObjects}.
+   * getAffectedElements}.
    */
   public Set<MetamodelDescriptor> getAffectedEObjectsMetamodelDescriptors();
 

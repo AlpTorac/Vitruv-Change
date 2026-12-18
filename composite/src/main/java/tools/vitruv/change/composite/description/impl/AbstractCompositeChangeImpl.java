@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
 import tools.vitruv.change.atomic.EChange;
 import tools.vitruv.change.composite.MetamodelDescriptor;
 import tools.vitruv.change.composite.description.CompositeChange;
@@ -59,19 +58,19 @@ public abstract class AbstractCompositeChangeImpl<Element extends Object, Contan
   }
 
   @Override
-  public Set<EObject> getAffectedEObjects() {
-    LinkedHashSet<EObject> result = new LinkedHashSet<>();
+  public Set<Element> getAffectedElements() {
+    LinkedHashSet<Element> result = new LinkedHashSet<>();
     for (ContanedChange it : this.changes) {
-      result.addAll(it.getAffectedEObjects());
+      result.addAll(it.getAffectedElements());
     }
     return result;
   }
 
   @Override
-  public Set<EObject> getAffectedAndReferencedEObjects() {
-    LinkedHashSet<EObject> result = new LinkedHashSet<>();
+  public Set<Element> getAffectedAndReferencedElements() {
+    LinkedHashSet<Element> result = new LinkedHashSet<>();
     for (ContanedChange it : this.changes) {
-      result.addAll(it.getAffectedAndReferencedEObjects());
+      result.addAll(it.getAffectedAndReferencedElements());
     }
     return result;
   }

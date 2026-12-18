@@ -58,25 +58,25 @@ public class TransactionalChangeImpl<Element extends Object> implements Transact
     return (!_isEmpty);
   }
 
-  private static URI getChangedURI(final EChange<?> eChange) {
+  private URI getChangedURI(final EChange<Element> eChange) {
     URI _switchResult = null;
     boolean _matched = false;
     if (eChange instanceof FeatureEChange) {
       _matched=true;
-      EObject _affectedElement = ((FeatureEChange<EObject, ?>)eChange).getAffectedElement();
+      Element _affectedElement = ((FeatureEChange<Element, ?>)eChange).getAffectedElement();
       URI _objectUri = null;
       if (_affectedElement!=null) {
-        _objectUri=TransactionalChangeImpl.getObjectUri(_affectedElement);
+        _objectUri=getObjectUri(_affectedElement);
       }
       _switchResult = _objectUri;
     }
     if (!_matched) {
       if (eChange instanceof EObjectExistenceEChange) {
         _matched=true;
-        EObject _affectedElement = ((EObjectExistenceEChange<EObject>)eChange).getAffectedElement();
+        Element _affectedElement = ((EObjectExistenceEChange<Element>)eChange).getAffectedElement();
         URI _objectUri = null;
         if (_affectedElement!=null) {
-          _objectUri=TransactionalChangeImpl.getObjectUri(_affectedElement);
+          _objectUri=getObjectUri(_affectedElement);
         }
         _switchResult = _objectUri;
       }
@@ -93,7 +93,7 @@ public class TransactionalChangeImpl<Element extends Object> implements Transact
   @Override
   public Set<URI> getChangedURIs() {
     return this.eChanges.stream()
-        .map(TransactionalChangeImpl::getChangedURI)
+        .map(this::getChangedURI)
         .filter(Objects::nonNull)
         .collect(Collectors.toSet());
   }
@@ -101,13 +101,15 @@ public class TransactionalChangeImpl<Element extends Object> implements Transact
   @Override
   public MetamodelDescriptor getAffectedEObjectsMetamodelDescriptor() {
     HashSet<EPackage> changedPackages = new HashSet<>();
-    for (EObject changedObject : this.getAffectedEObjects()) {
-      EPackage currentPackage = changedObject.eClass().getEPackage();
-      while ((currentPackage.getESuperPackage() != null)) {
-        currentPackage = currentPackage.getESuperPackage();
-      }
-      if ((currentPackage != null)) {
-        changedPackages.add(currentPackage);
+    for (Element changedObject : this.getAffectedElements()) {
+      if (changedObject instanceof EObject changedEObject) {
+        EPackage currentPackage = changedEObject.eClass().getEPackage();
+        while ((currentPackage.getESuperPackage() != null)) {
+          currentPackage = currentPackage.getESuperPackage();
+        }
+        if ((currentPackage != null)) {
+          changedPackages.add(currentPackage);
+        }
       }
     }
     Preconditions.checkState(!changedPackages.isEmpty(), "Cannot identify the packages of this change:%s%s",
@@ -116,88 +118,88 @@ public class TransactionalChangeImpl<Element extends Object> implements Transact
   }
 
   @Override
-  public Set<EObject> getAffectedEObjects() {
+  public Set<Element> getAffectedElements() {
     return this.eChanges.stream()
-        .flatMap(it -> TransactionalChangeImpl.getAffectedEObjects(it).stream())
+        .flatMap(it -> getAffectedEObjects(it).stream())
         .collect(Collectors.toSet());
   }
 
   @Override
-  public Set<EObject> getAffectedAndReferencedEObjects() {
+  public Set<Element> getAffectedAndReferencedElements() {
     return this.eChanges.stream()
-        .flatMap(it -> TransactionalChangeImpl.getAffectedAndReferencedEObjects(it).stream())
+        .flatMap(it -> getAffectedAndReferencedEObjects(it).stream())
         .collect(Collectors.toSet());
   }
 
-  private static Set<EObject> getAffectedEObjects(final EChange<?> eChange) {
-    Set<EObject> _switchResult = null;
+  private Set<Element> getAffectedEObjects(final EChange<Element> eChange) {
+    Set<Element> _switchResult = null;
     boolean _matched = false;
     if (eChange instanceof FeatureEChange) {
       _matched=true;
-      _switchResult = Set.<EObject>of(((FeatureEChange<EObject, ?>)eChange).getAffectedElement());
+      _switchResult = Set.<Element>of(((FeatureEChange<Element, ?>)eChange).getAffectedElement());
     }
     if (!_matched) {
       if (eChange instanceof EObjectExistenceEChange) {
         _matched=true;
-        _switchResult = Set.<EObject>of(((EObjectExistenceEChange<EObject>)eChange).getAffectedElement());
+        _switchResult = Set.<Element>of(((EObjectExistenceEChange<Element>)eChange).getAffectedElement());
       }
     }
     if (!_matched) {
       if (eChange instanceof InsertRootEObject) {
         _matched=true;
-        _switchResult = Set.<EObject>of(((InsertRootEObject<EObject>)eChange).getNewValue());
+        _switchResult = Set.<Element>of(((InsertRootEObject<Element>)eChange).getNewValue());
       }
     }
     if (!_matched) {
       if (eChange instanceof RemoveRootEObject) {
         _matched=true;
-        _switchResult = Set.<EObject>of(((RemoveRootEObject<EObject>)eChange).getOldValue());
+        _switchResult = Set.<Element>of(((RemoveRootEObject<Element>)eChange).getOldValue());
       }
     }
     return _switchResult;
   }
 
-  private static Set<EObject> getAffectedAndReferencedEObjects(final EChange<?> eChange) {
-    Set<EObject> _switchResult = null;
+  private Set<Element> getAffectedAndReferencedEObjects(final EChange<Element> eChange) {
+    Set<Element> _switchResult = null;
     boolean _matched = false;
     if (eChange instanceof UpdateAttributeEChange) {
       _matched=true;
-      _switchResult = Set.<EObject>of(((UpdateAttributeEChange<EObject>)eChange).getAffectedElement());
+      _switchResult = Set.<Element>of(((UpdateAttributeEChange<Element>)eChange).getAffectedElement());
     }
     if (!_matched) {
       if (eChange instanceof ReplaceSingleValuedEReference) {
         _matched=true;
-        _switchResult = TransactionalChangeImpl.<EObject>setOfNotNull(((ReplaceSingleValuedEReference<EObject>)eChange).getAffectedElement(), ((ReplaceSingleValuedEReference<EObject>)eChange).getOldValue(), ((ReplaceSingleValuedEReference<EObject>)eChange).getNewValue());
+        _switchResult = TransactionalChangeImpl.<Element>setOfNotNull(((ReplaceSingleValuedEReference<Element>)eChange).getAffectedElement(), ((ReplaceSingleValuedEReference<Element>)eChange).getOldValue(), ((ReplaceSingleValuedEReference<Element>)eChange).getNewValue());
       }
     }
     if (!_matched) {
       if (eChange instanceof InsertEReference) {
         _matched=true;
-        _switchResult = Set.<EObject>of(((InsertEReference<EObject>)eChange).getAffectedElement(), ((InsertEReference<EObject>)eChange).getNewValue());
+        _switchResult = Set.<Element>of(((InsertEReference<Element>)eChange).getAffectedElement(), ((InsertEReference<Element>)eChange).getNewValue());
       }
     }
     if (!_matched) {
       if (eChange instanceof RemoveEReference) {
         _matched=true;
-        _switchResult = Set.<EObject>of(((RemoveEReference<EObject>)eChange).getAffectedElement(), ((RemoveEReference<EObject>)eChange).getOldValue());
+        _switchResult = Set.<Element>of(((RemoveEReference<Element>)eChange).getAffectedElement(), ((RemoveEReference<Element>)eChange).getOldValue());
       }
     }
     if (!_matched) {
       if (eChange instanceof EObjectExistenceEChange) {
         _matched=true;
-        _switchResult = Set.<EObject>of(((EObjectExistenceEChange<EObject>)eChange).getAffectedElement());
+        _switchResult = Set.<Element>of(((EObjectExistenceEChange<Element>)eChange).getAffectedElement());
       }
     }
     if (!_matched) {
       if (eChange instanceof InsertRootEObject) {
         _matched=true;
-        _switchResult = Set.<EObject>of(((InsertRootEObject<EObject>)eChange).getNewValue());
+        _switchResult = Set.<Element>of(((InsertRootEObject<Element>)eChange).getNewValue());
       }
     }
     if (!_matched) {
       if (eChange instanceof RemoveRootEObject) {
         _matched=true;
-        _switchResult = Set.<EObject>of(((RemoveRootEObject<EObject>)eChange).getOldValue());
+        _switchResult = Set.<Element>of(((RemoveRootEObject<Element>)eChange).getOldValue());
       }
     }
     return _switchResult;
@@ -254,37 +256,40 @@ public class TransactionalChangeImpl<Element extends Object> implements Transact
     return this.eChanges.hashCode();
   }
 
-  private static URI getObjectUri(final EObject object) {
-    URI _xblockexpression = null;
-    {
-      final Resource objectResource = object.eResource();
-      URI _xifexpression = null;
-      if ((objectResource != null)) {
-        _xifexpression = objectResource.getURI();
-      } else {
-        URI _xifexpression_1 = null;
-        boolean _eIsProxy = object.eIsProxy();
-        if (_eIsProxy) {
-          URI _xblockexpression_1 = null;
-          {
-            final URI proxyURI = ((InternalEObject) object).eProxyURI();
-            URI _xifexpression_2 = null;
-            if (((proxyURI != null) && (proxyURI.segmentCount() > 0))) {
-              _xifexpression_2 = proxyURI.trimFragment();
-            } else {
-              _xifexpression_2 = null;
-            }
-            _xblockexpression_1 = _xifexpression_2;
-          }
-          _xifexpression_1 = _xblockexpression_1;
+  private URI getObjectUri(final Element object) {
+    if (object instanceof EObject castedObj) {
+      URI _xblockexpression = null;
+      {
+        final Resource objectResource = castedObj.eResource();
+        URI _xifexpression = null;
+        if ((objectResource != null)) {
+          _xifexpression = objectResource.getURI();
         } else {
-          _xifexpression_1 = null;
+          URI _xifexpression_1 = null;
+          boolean _eIsProxy = castedObj.eIsProxy();
+          if (_eIsProxy) {
+            URI _xblockexpression_1 = null;
+            {
+              final URI proxyURI = ((InternalEObject) castedObj).eProxyURI();
+              URI _xifexpression_2 = null;
+              if (((proxyURI != null) && (proxyURI.segmentCount() > 0))) {
+                _xifexpression_2 = proxyURI.trimFragment();
+              } else {
+                _xifexpression_2 = null;
+              }
+              _xblockexpression_1 = _xifexpression_2;
+            }
+            _xifexpression_1 = _xblockexpression_1;
+          } else {
+            _xifexpression_1 = null;
+          }
+          _xifexpression = _xifexpression_1;
         }
-        _xifexpression = _xifexpression_1;
+        _xblockexpression = _xifexpression;
       }
-      _xblockexpression = _xifexpression;
+      return _xblockexpression;
     }
-    return _xblockexpression;
+    return null;
   }
 
   private static <T extends Object> Set<T> setOfNotNull(final T element) {

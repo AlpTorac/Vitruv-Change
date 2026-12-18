@@ -59,7 +59,7 @@ public class ChangePropagator {
 
     private List<PropagatedChange> propagateSingleChange(final TransactionalChange<EObject> change) {
       try {
-        Preconditions.checkState(!change.getAffectedEObjects().isEmpty(),
+        Preconditions.checkState(!change.getAffectedElements().isEmpty(),
           "There are no objects affected by this change:%s%s", System.lineSeparator(), change);
         final AutoCloseable userInteractorChange = this.installUserInteractorForChange(change);
         this.outer.changePropagationProvider.forEach(it -> it.registerObserver(this));
@@ -141,7 +141,7 @@ public class ChangePropagator {
       };
       final Iterable<TransactionalChange<EObject>> transitiveChanges = this.outer.modelRepository.recordChanges(_function);
       StreamSupport.stream(transitiveChanges.spliterator(), false)
-          .flatMap(it -> it.getAffectedEObjects().stream())
+          .flatMap(it -> it.getAffectedElements().stream())
           .map(EObject::eResource)
           .filter(Objects::nonNull)
           .forEach(this.changedResources::add);
@@ -260,7 +260,7 @@ public class ChangePropagator {
    */
   public List<PropagatedChange> propagateChange(final VitruviusChange<Uuid> change, final Iterable<ChangePropagationObserver> observers) {
     final VitruviusChange<EObject> resolvedChange = this.modelRepository.applyChange(change);
-    resolvedChange.getAffectedEObjects().stream()
+    resolvedChange.getAffectedElements().stream()
         .map(EObject::eResource)
         .filter(Objects::nonNull)
         .forEach(it -> it.setModified(true));
