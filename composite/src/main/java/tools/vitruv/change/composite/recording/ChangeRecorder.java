@@ -303,6 +303,11 @@ public class ChangeRecorder implements AutoCloseable {
     return create;
   }
 
+  protected void checkNotifierResourceSet(final Notifier notifier) {
+    Preconditions.checkArgument(this.isInOurResourceSet(notifier), 
+      "cannot record changes in a different resource set!");
+  }
+
   /**
    * Add the given elements and all its contained elements ({@link Resource}s, {@link EObject}s) to the recorder.
    * 
@@ -312,8 +317,7 @@ public class ChangeRecorder implements AutoCloseable {
   public void addToRecording(final Notifier notifier) {
     this.checkNotDisposed();
     Preconditions.<Notifier>checkNotNull(notifier, "notifier");
-    Preconditions.checkArgument(this.isInOurResourceSet(notifier), 
-      "cannot record changes in a different resource set!");
+    this.checkNotifierResourceSet(notifier);
     boolean _add = this.rootObjects.add(notifier);
     if (_add) {
       final Function<Notifier, Boolean> _function = (Notifier it) -> {
